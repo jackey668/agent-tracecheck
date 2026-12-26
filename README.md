@@ -1,6 +1,6 @@
 # Agent Tracecheck
 
-> **Get the source:** [Download the complete source ZIP](agent-tracecheck-source.zip), extract it to a new directory, and run the commands below from the extracted directory. The archive includes the Python package, examples, tests, and CI configuration. Source tree publication is still in progress; local tests were run against the archived source, not GitHub Actions.
+> **Get the source:** Clone this repository and run the Quickstart commands from its root. The [original v0.1 source archive](agent-tracecheck-source.zip) is also retained as a snapshot. The repository includes regression tests and a CI workflow for Linux and Windows (Python 3.10 and 3.12). See the Actions tab for recorded CI results.
 
 **A local-first trace contract for dependable agent workflows.**
 

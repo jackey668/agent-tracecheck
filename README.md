@@ -1,5 +1,7 @@
 # Agent Tracecheck
 
+> **Get the source:** [Download the complete source ZIP](agent-tracecheck-source.zip), extract it to a new directory, and run the commands below from the extracted directory. The archive includes the Python package, examples, tests, and CI configuration. Source tree publication is still in progress; local tests were run against the archived source, not GitHub Actions.
+
 **A local-first trace contract for dependable agent workflows.**
 
 Agent Tracecheck reads an append-only NDJSON execution trace and checks causal references, per-task state transitions, tool call/result pairing, dependency ordering, declared artifact provenance, and terminal states. It reconstructs a deterministic task summary **without** running tools or calling any AI service.

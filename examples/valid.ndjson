@@ -1,0 +1,13 @@
+{"id":"e1","type":"run.start","parents":[],"task":null,"data":{"version":1,"run_id":"synthetic-research"}}
+{"id":"e2","type":"task.create","parents":["e1"],"task":"collect","data":{"depends_on":[]}}
+{"id":"e3","type":"task.create","parents":["e2"],"task":"verify","data":{"depends_on":["collect"]}}
+{"id":"e4","type":"task.start","parents":["e2"],"task":"collect","data":{}}
+{"id":"e5","type":"tool.call","parents":["e4"],"task":"collect","data":{"tool":"synthetic.read"}}
+{"id":"e6","type":"tool.result","parents":["e5"],"task":"collect","data":{"call_id":"e5","status":"ok"}}
+{"id":"e7","type":"artifact.publish","parents":["e6"],"task":"collect","data":{"artifact_id":"evidence","sha256":"48736e58b409ed0241c8d7bed9dc188a59e13002f48e7492850bec15b59147b6","sources":["e6"]}}
+{"id":"e8","type":"task.finish","parents":["e7"],"task":"collect","data":{"status":"succeeded"}}
+{"id":"e9","type":"task.start","parents":["e3","e8"],"task":"verify","data":{}}
+{"id":"e10","type":"tool.call","parents":["e9"],"task":"verify","data":{"tool":"synthetic.check"}}
+{"id":"e11","type":"tool.result","parents":["e10"],"task":"verify","data":{"call_id":"e10","status":"ok"}}
+{"id":"e12","type":"task.finish","parents":["e11"],"task":"verify","data":{"status":"succeeded"}}
+{"id":"e13","type":"run.finish","parents":["e8","e12"],"task":null,"data":{"status":"succeeded"}}

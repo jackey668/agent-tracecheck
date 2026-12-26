@@ -1,0 +1,5 @@
+{"id":"e1","type":"run.start","parents":[],"task":null,"data":{"version":1,"run_id":"synthetic-research"}}
+{"id":"e2","type":"task.create","parents":["e1"],"task":"collect","data":{"depends_on":[]}}
+{"id":"e3","type":"task.create","parents":["e2"],"task":"verify","data":{"depends_on":["collect"]}}
+{"id":"e4","type":"task.start","parents":["e2"],"task":"collect","data":{}}
+{"id":"e5","type":"tool.call","parents":["e4"],"task":"collect","data":{"tool":"synthetic.read"}}

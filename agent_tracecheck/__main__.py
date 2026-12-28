@@ -4,14 +4,35 @@ import json
 import sys
 
 from .core import check_path, check_stream
+from .compare import compare_reports
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("check", "replay"))
+    parser.add_argument("command", choices=("check", "replay", "diff"))
     parser.add_argument("trace", help="NDJSON file; - reads stdin")
+    parser.add_argument("other", nargs="?", help="second NDJSON trace for diff")
+    parser.add_argument("--stable-ids", action="store_true", help="declare stable logical IDs for diff")
     parser.add_argument("--json", action="store_true", help="emit machine-readable report")
     args = parser.parse_args(argv)
+    if args.command == "diff":
+        if args.other is None or not args.stable_ids:
+            parser.error("diff requires two traces and --stable-ids")
+        if args.trace == args.other == "-":
+            parser.error("diff cannot read both inputs from stdin")
+        try:
+            before = check_stream(sys.stdin.buffer) if args.trace == "-" else check_path(args.trace)
+            after = check_stream(sys.stdin.buffer) if args.other == "-" else check_path(args.other)
+        except OSError:
+            print("tracecheck: could not read input", file=sys.stderr)
+            return 2
+        result = compare_reports(before, after, stable_ids=True)
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        if not result["comparable"]:
+            return 3
+        return 0 if result["same_summary"] else 1
+    if args.other is not None or args.stable_ids:
+        parser.error("second trace and --stable-ids are for diff only")
     try:
         report = check_stream(sys.stdin.buffer) if args.trace == "-" else check_path(args.trace)
     except OSError:

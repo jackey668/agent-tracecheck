@@ -19,9 +19,37 @@ python -m agent_tracecheck check examples/interrupted.ndjson --json
 python -m unittest discover -s tests -v
 ```
 
-The valid example prints `PASS | 13 accepted events | run succeeded`. The interrupted example returns exit 1 with incomplete-task, unresolved-call, and missing-terminal diagnostics. Output never runs a recorded tool. Optional installation: `python -m pip install .`; then use `agent-tracecheck` instead of `python -m agent_tracecheck`.
+The valid example prints `PASS | 13 accepted events | run succeeded`. The interrupted example returns exit 1 with incomplete-task, unresolved-call, and missing-terminal diagnostics. Output never runs a recorded tool. Optional installation: `python -m pip install .` (requires a setuptools >=77.0.3 build environment); then use `agent-tracecheck` instead of `python -m agent_tracecheck`.
 
 `check` prints a concise verdict and violations. `replay` adds the accepted events' reconstructed task, tool and artifact state (not a rerun). `--json` gives the same complete report for both commands. Use `-` for stdin. Return codes: 0 structurally valid complete run (even if recorded outcome is failed/cancelled), 1 invalid/incomplete trace, 2 unreadable file or invalid CLI invocation.
+
+## Compare two independent runs
+
+```sh
+python -m agent_tracecheck diff examples/valid.ndjson examples/valid.ndjson --stable-ids
+python -m agent_tracecheck diff examples/valid.ndjson examples/interrupted.ndjson --stable-ids
+```
+
+Use `diff` only when you deliberately reuse the same **logical task and
+artifact IDs** across traces. The option `--stable-ids` declares that alignment;
+the checker cannot infer or verify it. Different run IDs and event IDs are
+allowed. Output is deterministic JSON with schema
+`agent-tracecheck/summary-diff/v1`: accepted event count, terminal run status,
+tool totals, task additions/removals/status/dependencies/tool counts,
+and declared artifact additions/removals/owner/digest differences. Each changed
+field has before and after values. Both inputs must pass the existing structural
+validator. An invalid or incomplete run yields diagnostic codes and
+`comparable:false`, `same_summary:null`, `changes:null`; a structurally valid
+recorded failed/cancelled run remains comparable.
+
+**Summary equality is not event-graph equality.** The report deliberately
+ignores event IDs, event order and causal arcs, artifact source-event IDs,
+tool identities and per-call histories. It does not authenticate actors,
+recompute artifact bytes, or judge work quality. Use a separate audit if you
+need any of those guarantees. Exit 0 means same compared summary, 1 changed
+summary, 2 unreadable input or invalid invocation, 3 non-comparable traces.
+Either input can be stdin (`-`), but not both. Existing check/replay behavior
+and JSON schema are unchanged.
 
 ## Trace contract, v1
 
@@ -87,6 +115,7 @@ You can also call `check_stream` with any binary file-like stream. No tool argum
 ## 中文简介
 
 Agent Tracecheck 是不依赖模型 API 的本地 Agent 执行轨迹检查器：验证事件先后关系、任务依赖、工具调用与结果配对、产物摘要的来源引用和任务终止状态。它只能判断日志结构是否自洽，不重跑工具，也不证明日志内容真实、模型正确或权限合法。
+新版 `diff --stable-ids` 支持对齐逻辑任务与制品 ID 后比较两个有效运行：任务状态、依赖、工具计数以及制品哈希；相同摘要不代表相同因果图。
 
 ## Development
 

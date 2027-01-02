@@ -46,10 +46,32 @@ recorded failed/cancelled run remains comparable.
 ignores event IDs, event order and causal arcs, artifact source-event IDs,
 tool identities and per-call histories. It does not authenticate actors,
 recompute artifact bytes, or judge work quality. Use a separate audit if you
-need any of those guarantees. Exit 0 means same compared summary, 1 changed
+need any of those guarantees (see the declared graph comparison below). Exit 0 means same compared summary, 1 changed
 summary, 2 unreadable input or invalid invocation, 3 non-comparable traces.
 Either input can be stdin (`-`), but not both. Existing check/replay behavior
 and JSON schema are unchanged.
+
+## Compare declared causal graphs
+
+```sh
+python -m agent_tracecheck causal-diff examples/valid.ndjson examples/valid.ndjson --stable-event-ids
+```
+
+When the producer deliberately preserves **event, task, and artifact IDs**, use
+`causal-diff` to locate direct parent-arc changes, added/removed events, event
+type/task changes, and differences in declared data (including tool identities,
+call links and artifact sources). A valid trace with the same summary but an
+extra cross-task parent is detected. The result uses the separate
+`agent-tracecheck/causal-diff/v1` schema and `same_graph` verdict. It ignores
+run IDs, physical ordering of independent events, and ordering in parent,
+dependency and source ID sets. It compares direct arcs, not transitive closure,
+and does not infer event identities or graph isomorphism. Both traces must
+pass the existing validator; invalid inputs are non-comparable. Exit codes
+0/1/2/3 are equal/different/input error/non-comparable. No external calls,
+artifact-byte verification, authorization or semantic claims are made.
+This explicit comparison retains the accepted event records from both
+bounded traces in memory. The existing `diff` summary and check/replay output
+contracts remain unchanged.
 
 ## Trace contract, v1
 
@@ -115,7 +137,7 @@ You can also call `check_stream` with any binary file-like stream. No tool argum
 ## 中文简介
 
 Agent Tracecheck 是不依赖模型 API 的本地 Agent 执行轨迹检查器：验证事件先后关系、任务依赖、工具调用与结果配对、产物摘要的来源引用和任务终止状态。它只能判断日志结构是否自洽，不重跑工具，也不证明日志内容真实、模型正确或权限合法。
-新版 `diff --stable-ids` 支持对齐逻辑任务与制品 ID 后比较两个有效运行：任务状态、依赖、工具计数以及制品哈希；相同摘要不代表相同因果图。
+新版 `diff --stable-ids` 支持对齐逻辑任务与制品 ID 后比较两个有效运行：任务状态、依赖、工具计数以及制品哈希；相同摘要不代表相同因果图。若生产者明确复用事件、任务和制品 ID，另用 `causal-diff --stable-event-ids` 比较直接因果边、事件字段与声明的证据引用；不自动推断身份，也不证明实际执行。
 
 ## Development
 

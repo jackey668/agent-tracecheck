@@ -55,7 +55,15 @@ def main():
         assert {"run.missing_finish", "task.incomplete", "tool.unpaired"} <= codes
         assert run("diff", valid, valid, "--stable-ids", code=0)["same_summary"]
         assert not run("diff", valid, interrupted, "--stable-ids", code=3)["comparable"]
-        print("PASS: installed wheel check/diff, MIT metadata and license")
+        assert run("causal-diff", valid, valid, "--stable-event-ids", code=0)["same_graph"]
+        rows = [json.loads(line) for line in valid.read_text(encoding="utf-8").splitlines()]
+        rows[3]["parents"].append("e3")
+        changed = work / "changed.ndjson"
+        changed.write_bytes(("\n".join(json.dumps(row) for row in rows) + "\n").encode("utf-8"))
+        assert run("diff", valid, changed, "--stable-ids", code=0)["same_summary"]
+        assert not run("causal-diff", valid, changed, "--stable-event-ids", code=1)["same_graph"]
+        assert not run("causal-diff", valid, interrupted, "--stable-event-ids", code=3)["comparable"]
+        print("PASS: installed wheel check/diff/causal-diff, MIT metadata and license")
 
 
 if __name__ == "__main__":

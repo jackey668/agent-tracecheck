@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
 import re
-from typing import BinaryIO
+from typing import BinaryIO, Callable
 
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}\Z")
 SHA = re.compile(r"[0-9a-f]{64}\Z")
@@ -225,8 +225,11 @@ class Checker:
         return self.report
 
 
-def check_stream(stream: BinaryIO) -> Report:
-    """Read a binary NDJSON stream without executing actions or reading paths from it."""
+def check_stream(stream: BinaryIO, *, on_accepted: Callable[[dict], None] | None = None) -> Report:
+    """Validate binary NDJSON; optional observer receives only accepted records.
+
+    The observer must not mutate the records and is not a tool dispatcher.
+    """
     checker = Checker()
     line = 0
     while True:
@@ -248,7 +251,10 @@ def check_stream(stream: BinaryIO) -> Report:
         except Violation as exc:
             checker.report.diagnostics.append(Diagnostic(line, exc.code, str(exc)))
             continue
+        before = checker.report.events
         checker.event(row, line)
+        if on_accepted is not None and checker.report.events > before:
+            on_accepted(row)
     return checker.finish(line + 1)
 
 
